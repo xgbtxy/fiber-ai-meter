@@ -10,6 +10,7 @@ Ready-to-paste copy aligned 100% with the official **Show Me the Use Case: Fiber
 - **Hosted Product Interface (GitHub Pages):** `https://xgbtxy.github.io/fiber-ai-meter/`
 - **Source Repository (MIT, Public):** `https://github.com/xgbtxy/fiber-ai-meter`
 - **Live Pudge Testnet Telemetry JSON:** `https://xgbtxy.github.io/fiber-ai-meter/data/snapshot.json`
+- **Official MCP Registry (Verified Live):** `https://registry.modelcontextprotocol.io/v0.1/servers?search=fiber-ai-meter` (`io.github.xgbtxy/fiber-ai-meter`, `.mcpb` bundle)
 - **Team Name & Members:** `xgbtxy` (Solo Builder — Full-Stack Protocol & AI Agent Engineering)
 
 ---

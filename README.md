@@ -4,6 +4,7 @@
 
 - **Live Interactive Terminal (GitHub Pages):** [https://xgbtxy.github.io/fiber-ai-meter/](https://xgbtxy.github.io/fiber-ai-meter/)
 - **Live CKB Pudge Telemetry Snapshot:** [`docs/data/snapshot.json`](./docs/data/snapshot.json)
+- **Official MCP Registry:** [io.github.xgbtxy/fiber-ai-meter](https://registry.modelcontextprotocol.io/v0.1/servers?search=fiber-ai-meter) (`.mcpb` desktop bundle)
 - **Built for:** *Show Me the Use Case: Fiber Network Product Hackathon* (Metered Services & Pay-As-You-Go Access)
 - **Runtime:** Zero-dependency Node.js 20+ ESM (`npm install` not required)
 

@@ -1,17 +1,20 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.xgbtxy/fiber-ai-meter",
+  "title": "Fiber AI Meter MCP",
   "description": "Nervos Fiber HTTP 402 pay-as-you-go AI metering, HTLC verification & payment rail MCP server.",
   "version": "1.0.0",
+  "websiteUrl": "https://xgbtxy.github.io/fiber-ai-meter/",
   "repository": {
     "url": "https://github.com/xgbtxy/fiber-ai-meter",
     "source": "github"
   },
   "packages": [
     {
-      "registryType": "npm",
-      "identifier": "fiber-ai-meter",
+      "registryType": "mcpb",
+      "identifier": "https://github.com/xgbtxy/fiber-ai-meter/releases/download/v1.0.0/fiber-ai-meter-mcp.mcpb",
       "version": "1.0.0",
+      "fileSha256": "ca17ae6f1f039aba5694e1a6979cc15c419d3ac6335f509ca8ad7b87778b7177",
       "transport": {
         "type": "stdio"
       }

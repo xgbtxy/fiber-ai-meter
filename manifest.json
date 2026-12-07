@@ -1,0 +1,55 @@
+{
+  "manifest_version": "0.2",
+  "name": "fiber-ai-meter-mcp",
+  "display_name": "Fiber AI Meter MCP",
+  "version": "1.0.0",
+  "description": "Nervos Fiber HTTP 402 pay-as-you-go AI metering, HTLC verification & payment rail MCP server.",
+  "author": {
+    "name": "xgbtxy",
+    "url": "https://github.com/xgbtxy"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xgbtxy/fiber-ai-meter"
+  },
+  "homepage": "https://xgbtxy.github.io/fiber-ai-meter/",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "bin/mcp-server.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/bin/mcp-server.mjs"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "fiber_quote_llm_call",
+      "description": "Quote a pay-as-you-go LLM API call in CKB Shannons or USDI (UDT) with 80/20 routing savings across 12 mainstream models."
+    },
+    {
+      "name": "fiber_create_meter_invoice",
+      "description": "Create a Nervos Fiber Network HTLC payment invoice challenge for a metered AI call with per-call and session budget guardrails."
+    },
+    {
+      "name": "fiber_verify_receipt",
+      "description": "Verify a Fiber HTLC SHA-256 payment_preimage against payment_hash and optionally consume it against the anti-replay gateway ledger."
+    },
+    {
+      "name": "fiber_compare_payment_rails",
+      "description": "Compare exact per-call fees and net merchant revenue across Nervos Fiber P2P Channels, Base L2 x402 USDC, and Stripe."
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}
