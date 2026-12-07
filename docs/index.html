@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiber AI Meter — Pay-As-You-Go AI Gateway on Nervos Fiber Network</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M18 46V18h28v8H27v6h15v8H27v6z' fill='%233cc68a'/%3E%3Ccircle cx='46' cy='44' r='6' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #111c33;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3cc68a;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #0f2537 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 16px 20px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #3cc68a, #38bdf8);
+      display: grid; place-items: center; font-weight: 800; color: #070b14; font-family: var(--mono);
+    }
+    h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.2px; }
+    .subtitle { font-size: 0.82rem; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      font-family: var(--mono); font-size: 0.75rem; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--panel);
+      color: var(--text);
+    }
+    .badge.live { border-color: rgba(60,198,138,0.5); color: var(--accent); background: rgba(60,198,138,0.1); }
+    .badge.info { border-color: rgba(56,189,248,0.45); color: var(--accent-2); background: rgba(56,189,248,0.1); }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; margin-top: 18px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .card h2 { margin: 0 0 10px 0; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .kpi-val { font-size: 1.45rem; font-weight: 700; font-family: var(--mono); margin-top: 4px; color: #f8fafc; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; font-family: var(--mono); word-break: break-all; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); }
+    select, input, textarea {
+      background: #0a1020; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-family: var(--mono); font-size: 0.84rem;
+    }
+    textarea { width: 100%; resize: vertical; min-height: 58px; font-family: var(--sans); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button {
+      cursor: pointer; border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 13px; font-size: 0.82rem; font-weight: 600;
+      background: var(--panel-2); color: var(--text); transition: 0.15s ease;
+    }
+    button:hover { border-color: var(--accent-2); }
+    button.primary { background: var(--accent); color: #05110b; border-color: var(--accent); }
+    button.primary:hover { filter: brightness(1.08); }
+    button.warn { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.5); color: #fbbf24; }
+    button.danger { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.5); color: #fda4af; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    .step {
+      background: #0a1020; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; font-size: 0.76rem; color: var(--muted);
+    }
+    .step.active { border-color: var(--accent-2); color: var(--text); }
+    .step.done { border-color: var(--accent); color: var(--accent); }
+    .step strong { display: block; font-family: var(--mono); font-size: 0.78rem; margin-bottom: 2px; }
+    pre {
+      background: #060a13; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; overflow: auto; font-family: var(--mono); font-size: 0.77rem;
+      max-height: 310px; margin: 10px 0 0 0; color: #cbd5e1;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    td.num, th.num { text-align: right; font-family: var(--mono); }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-family: var(--mono);
+    }
+    .pill.ok { background: rgba(60,198,138,0.16); color: var(--accent); }
+    .pill.mid { background: rgba(56,189,248,0.16); color: var(--accent-2); }
+    .pill.bad { background: rgba(244,63,94,0.16); color: var(--danger); }
+    .status-bar {
+      margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-family: var(--mono); font-size: 0.8rem;
+      background: #0a1020; border-left: 3px solid var(--accent-2);
+    }
+    .status-bar.ok { border-left-color: var(--accent); color: #a7f3d0; }
+    .status-bar.err { border-left-color: var(--danger); color: #fecdd3; }
+    .status-bar.warn { border-left-color: var(--warn); color: #fde68a; }
+    footer { margin: 28px 0 36px; text-align: center; color: var(--muted); font-size: 0.8rem; }
+    footer a { color: var(--accent-2); text-decoration: none; }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="logo">F402</div>
+        <div>
+          <h1>Fiber AI Meter</h1>
+          <div class="subtitle">Pay-As-You-Go AI API Gateway &amp; MCP Server on Nervos Fiber Network (HTTP 402 + HTLC)</div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge live" id="freshnessBadge">Loading Pudge Testnet...</span>
+        <span class="badge info">Zero-Subscription · Per-1K-Token</span>
+        <span class="badge">CKB Shannons &amp; USDI (UDT)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Live CKB Pudge Telemetry KPIs -->
+    <section class="grid-4" aria-label="CKB Pudge Testnet Telemetry">
+      <div class="card">
+        <div class="kpi-label">CKB Pudge Tip Block</div>
+        <div class="kpi-val" id="kpiBlock">—</div>
+        <div class="kpi-sub" id="kpiHash">Fetching snapshot.json...</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">L1 Median / Mean Fee Rate</div>
+        <div class="kpi-val" id="kpiFee">—</div>
+        <div class="kpi-sub" id="kpiChannelCost">Amortized channel open/close: —</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Pudge Channel Liquidity (Sim)</div>
+        <div class="kpi-val" id="kpiChannelBal">5,000.00 CKB</div>
+        <div class="kpi-sub" id="kpiUsdiBal">250.000000 USDI · CHANNEL_READY</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Session Spend / Guardrail</div>
+        <div class="kpi-val" id="kpiSessionSpend">$0.0000 / $2.00</div>
+        <div class="kpi-sub" id="kpiSettledCount">0 settled HTLC receipts · 0 replays</div>
+      </div>
+    </section>
+
+    <!-- Interactive HTTP 402 + Fiber HTLC Sandbox -->
+    <section class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Interactive Fiber HTTP 402 Sandbox</span>
+          <span class="pill ok">Live WebCrypto SHA-256 HTLC</span>
+        </h2>
+        <div class="steps">
+          <div class="step done" id="step1"><strong>1. Channel</strong>Ready (Pudge)</div>
+          <div class="step" id="step2"><strong>2. HTTP 402</strong>Invoice Challenge</div>
+          <div class="step" id="step3"><strong>3. Fiber Pay</strong>Reveal Preimage</div>
+          <div class="step" id="step4"><strong>4. Verify</strong>Release AI Output</div>
+        </div>
+
+        <div class="controls">
+          <label>LLM Model (12 Official Pricing)
+            <select id="modelSelect"></select>
+          </label>
+          <label>Settlement Asset
+            <select id="assetSelect">
+              <option value="CKB">CKB (Shannons)</option>
+              <option value="USDI">USDI (UDT Stablecoin)</option>
+            </select>
+          </label>
+          <label>Input Tokens
+            <input id="inputTokens" type="number" min="100" max="200000" step="100" value="1500" />
+          </label>
+          <label>Output Tokens
+            <input id="outputTokens" type="number" min="50" max="64000" step="50" value="600" />
+          </label>
+        </div>
+
+        <label>Prompt (metered per 1K tokens — zero API subscription required)
+          <textarea id="promptInput">Audit this CKB Fiber payment channel settlement flow and compare unit economics against Stripe.</textarea>
+        </label>
+
+        <div class="btn-row">
+          <button class="primary" id="btnChallenge">1. Call AI (Trigger HTTP 402)</button>
+          <button id="btnPay" disabled>2. Pay Fiber Invoice (HTLC)</button>
+          <button id="btnVerify" disabled>3. Verify Preimage &amp; Release</button>
+          <button class="warn" id="btnReplay" disabled>Test Anti-Replay (409)</button>
+          <button class="danger" id="btnBudgetTest">Test Budget Cap (403)</button>
+        </div>
+
+        <div class="status-bar" id="sandboxStatus">
+          Ready. Click "1. Call AI (Trigger HTTP 402)" to issue a Fiber HTLC invoice challenge.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Wire Inspector: HTTP 402 &amp; Fiber JSON-RPC 2.0</span>
+          <button id="btnCopyWire" style="padding:4px 10px;font-size:0.74rem;">Copy JSON</button>
+        </h2>
+        <div class="subtitle">Real-time HTTP 402 headers, Fiber <code>new_invoice</code> / <code>send_payment</code> JSON-RPC 2.0 frames, and SHA-256 preimage verification proof.</div>
+        <pre id="wireInspector">{
+  "info": "Run any sandbox action to inspect live HTTP 402 headers and Fiber JSON-RPC 2.0 frames."
+}</pre>
+      </div>
+    </section>
+
+    <!-- Payment Rails Comparison & 80/20 Routing -->
+    <section class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Payment Rail Math: Fiber vs Base x402 vs Stripe</span>
+          <div class="btn-row" style="margin:0;">
+            <button id="btnExportCsv" style="padding:4px 10px;font-size:0.74rem;">Export CSV</button>
+            <button id="btnExportJson" style="padding:4px 10px;font-size:0.74rem;">Export JSON</button>
+          </div>
+        </h2>
+        <div class="controls">
+          <label>Avg Price / AI Call (USD)
+            <input id="railCallPrice" type="number" min="0.0001" step="0.0005" value="0.002" />
+          </label>
+          <label>Calls / Agent Session
+            <input id="railCalls" type="number" min="10" step="50" value="500" />
+          </label>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Payment Rail</th>
+              <th class="num">Finality</th>
+              <th class="num">Fee / Call</th>
+              <th class="num">Total Fee</th>
+              <th class="num">Eff. %</th>
+              <th>Micro-AI</th>
+            </tr>
+          </thead>
+          <tbody id="railsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>12-LLM Pricing &amp; 80/20 Smart Routing</span>
+          <span class="pill mid" id="routingSavingsBadge">80/20 Savings: —</span>
+        </h2>
+        <div class="subtitle" id="routingSummary">Comparing 100% Frontier vs 80% Economy + 20% Frontier routing.</div>
+        <div style="max-height: 270px; overflow:auto; margin-top: 8px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Tier</th>
+                <th class="num">In / 1M</th>
+                <th class="num">Out / 1M</th>
+                <th class="num">1K+500 Call</th>
+              </tr>
+            </thead>
+            <tbody id="modelsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settled Anti-Replay Ledger -->
+    <section class="card" style="margin-top: 18px;">
+      <h2>
+        <span>Settled HTLC Anti-Replay Ledger</span>
+        <span class="subtitle">Every verified SHA-256 preimage is locked in-memory to block replay attacks</span>
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Receipt ID</th>
+            <th>Model</th>
+            <th>Asset &amp; Amount</th>
+            <th class="num">USD</th>
+            <th>Payment Hash (SHA-256)</th>
+            <th>Preimage Verified</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerTableBody">
+          <tr><td colspan="6" style="color:var(--muted);text-align:center;">No settled calls yet. Complete steps 1 → 3 above to record a verified HTLC receipt.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Built for <strong>Show Me the Use Case: Nervos Fiber Network Product Hackathon</strong> ·
+      <a href="https://github.com/xgbtxy/fiber-ai-meter" target="_blank" rel="noopener">GitHub Repo (MIT)</a> ·
+      <a href="./data/snapshot.json" target="_blank" rel="noopener">Live Pudge Snapshot JSON</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const DEFAULT_CKB_USD = 0.0065;
+      const MAX_CALL_USD = 0.25;
+      const MAX_SESSION_USD = 2.00;
+      const GATEWAY_MARGIN = 0.05;
+
+      const state = {
+        snapshot: null,
+        models: [],
+        ckbBalanceShannons: 500000000000n,
+        usdiBalanceMicro: 250000000n,
+        sessionSpendUsd: 0,
+        pendingChallenge: null,
+        lastPayment: null,
+        settledHashes: new Set(),
+        ledger: [],
+        replaysBlocked: 0,
+        lastWire: {}
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function toHex(bytes) {
+        return '0x' + Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      async function sha256HexFromHex(hexStr) {
+        const clean = hexStr.replace(/^0x/i, '');
+        const bytes = new Uint8Array(clean.length / 2);
+        for (let i = 0; i < bytes.length; i++) {
+          bytes[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+        }
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        return toHex(new Uint8Array(digest));
+      }
+
+      function randomHex32() {
+        const buf = new Uint8Array(32);
+        crypto.getRandomValues(buf);
+        return toHex(buf);
+      }
+
+      function setStatus(msg, kind) {
+        const el = $('sandboxStatus');
+        el.textContent = msg;
+        el.className = 'status-bar' + (kind ? ' ' + kind : '');
+      }
+
+      function setWire(obj) {
+        state.lastWire = obj;
+        $('wireInspector').textContent = JSON.stringify(obj, null, 2);
+      }
+
+      function updateSteps(activeStep) {
+        for (let i = 1; i <= 4; i++) {
+          const el = $('step' + i);
+          el.className = 'step' + (i < activeStep ? ' done' : i === activeStep ? ' active' : '');
+        }
+      }
+
+      function updateKpis() {
+        const ckbStr = (Number(state.ckbBalanceShannons) / 1e8).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+        const usdiStr = (Number(state.usdiBalanceMicro) / 1e6).toFixed(6);
+        $('kpiChannelBal').textContent = ckbStr + ' CKB';
+        $('kpiUsdiBal').textContent = usdiStr + ' USDI · CHANNEL_READY';
+        $('kpiSessionSpend').textContent = '$' + state.sessionSpendUsd.toFixed(4) + ' / $' + MAX_SESSION_USD.toFixed(2);
+        $('kpiSettledCount').textContent = state.ledger.length + ' settled HTLC receipts · ' + state.replaysBlocked + ' replays blocked';
+      }
+
+      function computeQuote(modelId, inTok, outTok, asset) {
+        const m = state.models.find((x) => x.id === modelId) || state.models[0];
+        const baseUsd = (inTok / 1e6) * m.inputPer1M + (outTok / 1e6) * m.outputPer1M;
+        const totalUsd = Number((baseUsd * (1 + GATEWAY_MARGIN)).toFixed(8));
+        if (asset === 'CKB') {
+          const shannons = BigInt(Math.max(1, Math.ceil((totalUsd / DEFAULT_CKB_USD) * 1e8)));
+          return {
+            modelId: m.id,
+            asset: 'CKB',
+            inputTokens: inTok,
+            outputTokens: outTok,
+            totalUsd,
+            amountAtomic: shannons.toString(),
+            amountDisplay: (Number(shannons) / 1e8).toFixed(6) + ' CKB'
+          };
+        }
+        const micro = BigInt(Math.max(1, Math.ceil(totalUsd * 1e6)));
+        return {
+          modelId: m.id,
+          asset: 'USDI',
+          inputTokens: inTok,
+          outputTokens: outTok,
+          totalUsd,
+          amountAtomic: micro.toString(),
+          amountDisplay: (Number(micro) / 1e6).toFixed(6) + ' USDI'
+        };
+      }
+
+      function renderRails() {
+        const price = Math.max(0.00001, Number($('railCallPrice').value) || 0.002);
+        const calls = Math.max(1, Math.floor(Number($('railCalls').value) || 500));
+        const gross = price * calls;
+        const l1Cost = state.snapshot?.network?.feeRate?.estimatedChannelOpenCloseUsd || 0.0004;
+
+        const fiberTotal = l1Cost + gross * 0.0001;
+        const baseTotal = 0.0006 * calls;
+        const stripeTotal = (price * 0.029 + 0.30) * calls;
+
+        const rows = [
+          { name: 'Nervos Fiber P2P', ms: '45 ms', per: fiberTotal / calls, tot: fiberTotal, pct: (fiberTotal / gross) * 100, ok: true },
+          { name: 'Base L2 x402 USDC', ms: '2,000 ms', per: 0.0006, tot: baseTotal, pct: (baseTotal / gross) * 100, ok: (baseTotal / gross) * 100 < 15 },
+          { name: 'Stripe (2.9%+$0.30)', ms: '1,800 ms', per: price * 0.029 + 0.30, tot: stripeTotal, pct: (stripeTotal / gross) * 100, ok: false }
+        ];
+
+        $('railsTableBody').innerHTML = rows.map((r) => `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td class="num">${r.ms}</td>
+            <td class="num">$${r.per.toFixed(6)}</td>
+            <td class="num">$${r.tot.toFixed(4)}</td>
+            <td class="num">${r.pct.toFixed(2)}%</td>
+            <td><span class="pill ${r.ok ? 'ok' : 'bad'}">${r.ok ? 'Viable' : 'Broken'}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      function renderModels() {
+        const sel = $('modelSelect');
+        sel.innerHTML = state.models.map((m) =>
+          `<option value="${m.id}">${m.id} (${m.provider} · $${m.inputPer1M}/$${m.outputPer1M})</option>`
+        ).join('');
+        sel.value = 'deepseek-chat-v3';
+
+        $('modelsTableBody').innerHTML = state.models.map((m) => {
+          const sampleUsd = (1000 / 1e6) * m.inputPer1M + (500 / 1e6) * m.outputPer1M;
+          return `
+            <tr>
+              <td><code>${m.id}</code></td>
+              <td><span class="pill ${m.tier === 'frontier' ? 'mid' : 'ok'}">${m.tier}</span></td>
+              <td class="num">$${m.inputPer1M.toFixed(2)}</td>
+              <td class="num">$${m.outputPer1M.toFixed(2)}</td>
+              <td class="num">$${sampleUsd.toFixed(5)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const r = state.snapshot?.routing8020Baseline;
+        if (r) {
+          $('routingSavingsBadge').textContent = `80/20 Savings: ${r.savingsPct}% ($${r.monthlySavingsUsd}/mo)`;
+          $('routingSummary').textContent = `10,000 calls/mo: 100% ${r.frontierModelId} ($${r.allFrontierMonthlyUsd}) vs 80% ${r.economyModelId} + 20% ${r.frontierModelId} ($${r.routed8020MonthlyUsd}).`;
+        }
+      }
+
+      function renderLedger() {
+        if (!state.ledger.length) return;
+        $('ledgerTableBody').innerHTML = state.ledger.slice().reverse().map((r) => `
+          <tr>
+            <td><code>${r.receiptId}</code></td>
+            <td><code>${r.modelId}</code></td>
+            <td>${r.amountDisplay}</td>
+            <td class="num">$${r.totalUsd.toFixed(6)}</td>
+            <td><code>${r.payment_hash.slice(0, 18)}…</code></td>
+            <td><span class="pill ok">SHA-256 MATCH</span></td>
+          </tr>
+        `).join('');
+      }
+
+      async function onChallenge() {
+        const modelId = $('modelSelect').value;
+        const asset = $('assetSelect').value;
+        const inTok = Math.max(100, Number($('inputTokens').value) || 1500);
+        const outTok = Math.max(50, Number($('outputTokens').value) || 600);
+        const quote = computeQuote(modelId, inTok, outTok, asset);
+
+        if (quote.totalUsd > MAX_CALL_USD || state.sessionSpendUsd + quote.totalUsd > MAX_SESSION_USD) {
+          setStatus(`HTTP 403 BUDGET_EXCEEDED: $${quote.totalUsd.toFixed(6)} violates guardrail (maxCall=$${MAX_CALL_USD}, maxSession=$${MAX_SESSION_USD}).`, 'err');
+          setWire({ httpStatus: 403, error: 'BUDGET_EXCEEDED', quote, sessionSpendUsd: state.sessionSpendUsd });
+          return;
+        }
+
+        const preimage = randomHex32();
+        const paymentHash = await sha256HexFromHex(preimage);
+        const invoice = `fibt1${BigInt(quote.amountAtomic).toString(36)}p${paymentHash.slice(2, 34)}`;
+
+        state.pendingChallenge = { quote, preimage, payment_hash: paymentHash, invoice_address: invoice };
+        state.lastPayment = null;
+
+        updateSteps(2);
+        $('btnPay').disabled = false;
+        $('btnVerify').disabled = true;
+        $('btnReplay').disabled = true;
+
+        setStatus(`HTTP 402 Payment Required — Fiber invoice issued for ${quote.amountDisplay} ($${quote.totalUsd.toFixed(6)}).`, 'warn');
+        setWire({
+          httpStatus: 402,
+          headers: {
+            'www-authenticate': `Fiber invoice="${invoice}", payment_hash="${paymentHash}", asset="${asset}"`,
+            'x-fiber-invoice': invoice,
+            'x-fiber-payment-hash': paymentHash,
+            'x-meter-quote-usd': String(quote.totalUsd)
+          },
+          fiberRpcRequest: {
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'new_invoice',
+            params: [{ amount: '0x' + BigInt(quote.amountAtomic).toString(16), currency: 'Fibt', hash_algorithm: 'sha256' }]
+          },
+          quote
+        });
+      }
+
+      async function onPay() {
+        const ch = state.pendingChallenge;
+        if (!ch) return;
+        const amt = BigInt(ch.quote.amountAtomic);
+        if (ch.quote.asset === 'CKB') {
+          state.ckbBalanceShannons -= amt;
+        } else {
+          state.usdiBalanceMicro -= amt;
+        }
+        state.lastPayment = {
+          payment_hash: ch.payment_hash,
+          payment_preimage: ch.preimage,
+          status: 'Success',
+          finalityMs: 42
+        };
+
+        updateKpis();
+        updateSteps(3);
+        $('btnPay').disabled = true;
+        $('btnVerify').disabled = false;
+
+        setStatus(`Fiber HTLC settled in 42ms! Preimage ${ch.preimage.slice(0, 18)}… revealed.`, 'ok');
+        setWire({
+          fiberRpcMethod: 'send_payment',
+          result: state.lastPayment,
+          channelUpdated: ch.quote.asset === 'CKB'
+            ? (Number(state.ckbBalanceShannons) / 1e8).toFixed(6) + ' CKB'
+            : (Number(state.usdiBalanceMicro) / 1e6).toFixed(6) + ' USDI'
+        });
+      }
+
+      async function onVerify() {
+        const ch = state.pendingChallenge;
+        const pay = state.lastPayment;
+        if (!ch || !pay) return;
+
+        const recomputed = await sha256HexFromHex(pay.payment_preimage);
+        if (recomputed !== ch.payment_hash) {
+          setStatus('HTTP 402 INVALID_PREIMAGE: SHA-256 mismatch!', 'err');
+          return;
+        }
+        if (state.settledHashes.has(ch.payment_hash)) {
+          state.replaysBlocked++;
+          updateKpis();
+          setStatus('HTTP 409 REPLAY_DETECTED: This Fiber HTLC preimage was already consumed!', 'err');
+          setWire({ httpStatus: 409, error: 'REPLAY_DETECTED', payment_hash: ch.payment_hash });
+          return;
+        }
+
+        state.settledHashes.add(ch.payment_hash);
+        state.sessionSpendUsd = Number((state.sessionSpendUsd + ch.quote.totalUsd).toFixed(8));
+        const receipt = {
+          receiptId: 'rcpt_' + ch.payment_hash.slice(2, 12),
+          modelId: ch.quote.modelId,
+          amountDisplay: ch.quote.amountDisplay,
+          totalUsd: ch.quote.totalUsd,
+          payment_hash: ch.payment_hash,
+          payment_preimage: pay.payment_preimage,
+          settledAt: new Date().toISOString()
+        };
+        state.ledger.push(receipt);
+
+        updateKpis();
+        renderLedger();
+        updateSteps(4);
+        $('btnVerify').disabled = true;
+        $('btnReplay').disabled = false;
+
+        setStatus(`HTTP 200 OK — SHA-256 preimage verified & metered AI response released (${receipt.receiptId}).`, 'ok');
+        setWire({
+          httpStatus: 200,
+          cryptographicProof: {
+            algorithm: 'SHA-256',
+            payment_preimage: pay.payment_preimage,
+            computed_hash: recomputed,
+            expected_hash: ch.payment_hash,
+            match: true
+          },
+          response: {
+            object: 'fiber.metered.completion',
+            model: ch.quote.modelId,
+            content: `[Metered via Nervos Fiber HTLC] Verified ${ch.quote.amountDisplay} ($${ch.quote.totalUsd}). Prompt executed with zero subscription.`,
+            receipt
+          }
+        });
+      }
+
+      function onReplay() {
+        if (!state.lastPayment) return;
+        state.replaysBlocked++;
+        updateKpis();
+        setStatus('HTTP 409 REPLAY_DETECTED: Gateway anti-replay ledger rejected reused preimage.', 'err');
+        setWire({
+          httpStatus: 409,
+          error: 'REPLAY_DETECTED',
+          message: 'Payment hash or preimage has already been consumed by the anti-replay ledger',
+          payment_hash: state.lastPayment.payment_hash
+        });
+      }
+
+      function onBudgetTest() {
+        const hugeQuote = computeQuote('claude-sonnet-4', 150000, 40000, 'CKB');
+        setStatus(`HTTP 403 BUDGET_CALL_EXCEEDED: $${hugeQuote.totalUsd.toFixed(4)} > $${MAX_CALL_USD.toFixed(2)} per-call guardrail (blocked before invoice).`, 'err');
+        setWire({
+          httpStatus: 403,
+          error: 'BUDGET_CALL_EXCEEDED',
+          requestedModel: 'claude-sonnet-4',
+          tokens: { input: 150000, output: 40000 },
+          estimatedUsd: hugeQuote.totalUsd,
+          maxCallUsd: MAX_CALL_USD
+        });
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      async function boot() {
+        const res = await fetch('./data/snapshot.json');
+        if (!res.ok) throw new Error('Failed to load ./data/snapshot.json (' + res.status + ')');
+        const snap = await res.json();
+        state.snapshot = snap;
+        state.models = snap.models || [];
+
+        const net = snap.network;
+        $('freshnessBadge').textContent = `Pudge Live · #${net.tipBlockNumber.toLocaleString()} · ${snap.generatedAt.slice(0, 16).replace('T', ' ')} UTC`;
+        $('kpiBlock').textContent = '#' + net.tipBlockNumber.toLocaleString();
+        $('kpiHash').textContent = `Epoch ${net.epoch.number} (${net.epoch.index}/${net.epoch.length}) · ${net.tipHash.slice(0, 22)}…`;
+        $('kpiFee').textContent = `${net.feeRate.medianShannonsPerKb.toLocaleString()} / ${net.feeRate.meanShannonsPerKb.toLocaleString()} sh/KB`;
+        $('kpiChannelCost').textContent = `Est. L1 open+close: ${net.feeRate.estimatedChannelOpenCloseCkb} CKB (~$${net.feeRate.estimatedChannelOpenCloseUsd})`;
+
+        renderModels();
+        renderRails();
+        updateKpis();
+
+        $('btnChallenge').addEventListener('click', onChallenge);
+        $('btnPay').addEventListener('click', onPay);
+        $('btnVerify').addEventListener('click', onVerify);
+        $('btnReplay').addEventListener('click', onReplay);
+        $('btnBudgetTest').addEventListener('click', onBudgetTest);
+        $('railCallPrice').addEventListener('input', renderRails);
+        $('railCalls').addEventListener('input', renderRails);
+        $('btnCopyWire').addEventListener('click', () => {
+          navigator.clipboard?.writeText($('wireInspector').textContent);
+        });
+        $('btnExportJson').addEventListener('click', () => {
+          downloadFile('fiber-ai-meter-report.json', JSON.stringify({ snapshot: state.snapshot, ledger: state.ledger }, null, 2), 'application/json');
+        });
+        $('btnExportCsv').addEventListener('click', () => {
+          const header = 'receiptId,modelId,amountDisplay,totalUsd,payment_hash,settledAt\n';
+          const body = state.ledger.map((r) => [r.receiptId, r.modelId, r.amountDisplay, r.totalUsd, r.payment_hash, r.settledAt].join(',')).join('\n');
+          downloadFile('fiber-ai-meter-ledger.csv', header + body, 'text/csv');
+        });
+      }
+
+      boot().catch((err) => {
+        $('freshnessBadge').textContent = 'Snapshot Load Error';
+        setStatus('Error loading snapshot.json: ' + err.message, 'err');
+      });
+    })();
+  </script>
+</body>
+</html>

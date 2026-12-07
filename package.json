@@ -1,0 +1,29 @@
+{
+  "name": "fiber-ai-meter",
+  "version": "1.0.0",
+  "description": "Pay-as-you-go AI API gateway & MCP server metered over Nervos Fiber Network (HTTP 402 + HTLC preimage verification)",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "fiber-ai-meter-mcp": "./bin/mcp-server.mjs"
+  },
+  "scripts": {
+    "start": "node src/meter-gateway.mjs",
+    "mcp": "node bin/mcp-server.mjs",
+    "refresh": "node scripts/refresh-snapshot.mjs",
+    "test": "node --test tests/meter.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "nervos",
+    "ckb",
+    "fiber-network",
+    "http-402",
+    "micropayments",
+    "ai-gateway",
+    "mcp",
+    "pay-as-you-go"
+  ]
+}

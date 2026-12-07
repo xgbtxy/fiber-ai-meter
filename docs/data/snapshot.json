@@ -1,0 +1,197 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-07T01:03:48.140Z",
+  "source": {
+    "rpcEndpoint": "https://testnet.ckbapp.dev/",
+    "methods": [
+      "get_tip_header",
+      "get_blockchain_info",
+      "get_fee_rate_statistics"
+    ]
+  },
+  "network": {
+    "name": "Nervos CKB Pudge Testnet",
+    "chain": "ckb_testnet",
+    "tipBlockNumber": 23303723,
+    "tipHash": "0x2dc7b259ed7897466a30478847f0c2222ed30dcdc6eb70677460132cab85f3b7",
+    "tipTimestampIso": "2026-12-07T01:03:44.964Z",
+    "medianTimeIso": "2026-12-07T01:01:16.837Z",
+    "epochHex": "0x70803670037f4",
+    "epoch": {
+      "number": 14324,
+      "index": 871,
+      "length": 1800
+    },
+    "difficultyHex": "0x19b748a9",
+    "isInitialBlockDownload": false,
+    "feeRate": {
+      "meanShannonsPerKb": 21208,
+      "medianShannonsPerKb": 20000,
+      "estimatedChannelOpenCloseCkb": 0.00048,
+      "estimatedChannelOpenCloseUsd": 0.000003
+    }
+  },
+  "models": [
+    {
+      "id": "claude-sonnet-4",
+      "provider": "Anthropic",
+      "tier": "frontier",
+      "inputPer1M": 3,
+      "outputPer1M": 15,
+      "contextWindow": 200000,
+      "useCase": "Agentic coding & complex reasoning"
+    },
+    {
+      "id": "claude-3.5-haiku",
+      "provider": "Anthropic",
+      "tier": "fast",
+      "inputPer1M": 0.8,
+      "outputPer1M": 4,
+      "contextWindow": 200000,
+      "useCase": "Low-latency classification & extraction"
+    },
+    {
+      "id": "gpt-4o",
+      "provider": "OpenAI",
+      "tier": "frontier",
+      "inputPer1M": 2.5,
+      "outputPer1M": 10,
+      "contextWindow": 128000,
+      "useCase": "Multimodal reasoning & tool calling"
+    },
+    {
+      "id": "gpt-4o-mini",
+      "provider": "OpenAI",
+      "tier": "fast",
+      "inputPer1M": 0.15,
+      "outputPer1M": 0.6,
+      "contextWindow": 128000,
+      "useCase": "High-volume structured tasks"
+    },
+    {
+      "id": "o3-mini",
+      "provider": "OpenAI",
+      "tier": "reasoning",
+      "inputPer1M": 1.1,
+      "outputPer1M": 4.4,
+      "contextWindow": 200000,
+      "useCase": "STEM & math verification"
+    },
+    {
+      "id": "gemini-2.5-pro",
+      "provider": "Google",
+      "tier": "frontier",
+      "inputPer1M": 1.25,
+      "outputPer1M": 10,
+      "contextWindow": 1000000,
+      "useCase": "Long-context repo & document analysis"
+    },
+    {
+      "id": "gemini-2.5-flash",
+      "provider": "Google",
+      "tier": "fast",
+      "inputPer1M": 0.15,
+      "outputPer1M": 0.6,
+      "contextWindow": 1000000,
+      "useCase": "Fast multimodal & agent routing"
+    },
+    {
+      "id": "deepseek-chat-v3",
+      "provider": "DeepSeek",
+      "tier": "economy",
+      "inputPer1M": 0.27,
+      "outputPer1M": 1.1,
+      "contextWindow": 64000,
+      "useCase": "High-value general & coding workloads"
+    },
+    {
+      "id": "deepseek-reasoner-r1",
+      "provider": "DeepSeek",
+      "tier": "reasoning",
+      "inputPer1M": 0.55,
+      "outputPer1M": 2.19,
+      "contextWindow": 64000,
+      "useCase": "Chain-of-thought verification"
+    },
+    {
+      "id": "llama-3.3-70b-instruct",
+      "provider": "Meta (Hosted)",
+      "tier": "economy",
+      "inputPer1M": 0.23,
+      "outputPer1M": 0.4,
+      "contextWindow": 128000,
+      "useCase": "Open-weights general inference"
+    },
+    {
+      "id": "qwen-2.5-72b-instruct",
+      "provider": "Alibaba (Hosted)",
+      "tier": "economy",
+      "inputPer1M": 0.3,
+      "outputPer1M": 0.4,
+      "contextWindow": 128000,
+      "useCase": "Multilingual & JSON generation"
+    },
+    {
+      "id": "mistral-small-3",
+      "provider": "Mistral",
+      "tier": "fast",
+      "inputPer1M": 0.1,
+      "outputPer1M": 0.3,
+      "contextWindow": 32000,
+      "useCase": "Ultra-cheap edge triage & summaries"
+    }
+  ],
+  "routing8020Baseline": {
+    "frontierModelId": "claude-sonnet-4",
+    "economyModelId": "deepseek-chat-v3",
+    "callsPerMonth": 10000,
+    "avgInputTokens": 2000,
+    "avgOutputTokens": 800,
+    "costPerCallFrontierUsd": 0.018,
+    "costPerCallEconomyUsd": 0.00142,
+    "allFrontierMonthlyUsd": 180,
+    "routed8020MonthlyUsd": 47.36,
+    "monthlySavingsUsd": 132.64,
+    "savingsPct": 73.69
+  },
+  "paymentRailsBaseline": {
+    "callPriceUsd": 0.002,
+    "callsPerSession": 500,
+    "grossVolumeUsd": 1,
+    "winner": "Nervos Fiber P2P Channel",
+    "fiberSavingsVsBaseUsd": 0.2998,
+    "fiberSavingsVsStripeUsd": 150.0288,
+    "rails": [
+      {
+        "rail": "Nervos Fiber P2P Channel",
+        "settlementModel": "Off-chain HTLC (CKB / USDI) + amortized L1 close",
+        "finalityMs": 45,
+        "feePerCallUsd": 4e-7,
+        "totalFeeUsd": 0.0002,
+        "effectiveFeePct": 0.02,
+        "netMerchantUsd": 0.9998,
+        "viableForMicroCalls": true
+      },
+      {
+        "rail": "Base L2 x402 USDC",
+        "settlementModel": "Per-call EIP-3009 on-chain transferWithAuthorization",
+        "finalityMs": 2000,
+        "feePerCallUsd": 0.0006,
+        "totalFeeUsd": 0.3,
+        "effectiveFeePct": 30,
+        "netMerchantUsd": 0.7,
+        "viableForMicroCalls": false
+      },
+      {
+        "rail": "Stripe Card (2.9% + $0.30)",
+        "settlementModel": "Traditional card clearing per API call",
+        "finalityMs": 1800,
+        "feePerCallUsd": 0.300058,
+        "totalFeeUsd": 150.029,
+        "effectiveFeePct": 15002.9,
+        "netMerchantUsd": -149.029,
+        "viableForMicroCalls": false
+      }
+    ]
+  }
+}
