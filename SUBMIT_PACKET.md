@@ -30,10 +30,10 @@ It ships as three cohesive, zero-dependency user-facing products:
   2. **Global Indie Developers & Emerging-Market Builders** locked out of USD Stripe billing or frustrated by `$20/mo × 5` fragmented AI subscriptions.
   3. **API Monetization Providers** hosting specialized AI micro-endpoints (auditors, translators, RAG search) who lose >30% to card/L2 gas fees on sub-$0.05 calls.
 - **Product-Market Fit (Unit Economics Proof):**
-  - At `$0.002/call × 500 calls/session` (`$1.00` gross):
-    - **Stripe (2.9% + $0.30):** `$150.03` in fees (`15,003%` — impossible).
-    - **Base L2 x402 USDC (`~$0.0006/tx`):** `$0.30` in fees (`30%` — erodes margins, `2s` finality).
-    - **Nervos Fiber P2P Channel:** `~$0.0005` total (`0.05%` — **~45ms finality**, 600x cheaper than L2 per-call settlement).
+  - At `$0.002/call × 500 individual pay-per-call charges` (`$1.00` gross):
+    - **Stripe (`2.9% + $0.30` per individual charge × 500):** `$150.03` in fees (`15,003%` — impossible without prepaid custodial balances).
+    - **Base L2 x402 USDC (`~$0.0006/tx` × 500):** `$0.30` in fees (`30%` — erodes margins, `~2s` L2 block confirmation).
+    - **Nervos Fiber P2P Channel (`~0.05%` off-chain routing):** `~$0.0005` total (`0.05%` — sub-second off-chain HTLC settlement target, orders of magnitude cheaper than per-call L2 settlement).
   - Combined with **80/20 tiered LLM routing** (80% DeepSeek-V3/Gemini-Flash + 20% Frontier), teams cut monthly AI spend by **>70%**.
 - **User Acquisition & Onboarding Strategy:**
   - **Zero-Friction Distribution via MCP Registries:** Published `server.json` (`io.github.xgbtxy/fiber-ai-meter`) for 1-click discovery in MCP directories (`awesome-mcp`, Smithery, Glama) where agent developers already live.
@@ -47,7 +47,7 @@ It ships as three cohesive, zero-dependency user-facing products:
 - **Standard Fiber JSON-RPC 2.0 Adapter (`src/fiber-rpc.mjs`):** Implements `node_info`, `list_channels`, `new_invoice`, `get_invoice`, and `send_payment`. Supports `FIBER_RPC_URL` for live Fiber nodes and deterministic `pudge-sim` mode for instant judge evaluation.
 - **Cryptographic HTLC Receipt Verification:** Uses `node:crypto` `sha256` + `timingSafeEqual` to verify `SHA-256(payment_preimage) === payment_hash`, backed by an anti-replay set and hard budget caps.
 - **Transparency (Real vs. Simulated):**
-  - *Fully Working:* Live CKB Pudge RPC telemetry, HTTP 402 protocol server, SHA-256 HTLC verification, anti-replay ledger, budget guardrails, 4-tool stdio MCP server (2MB frame cap), 24/24 automated tests, live Fiber JSON-RPC client.
+  - *Fully Working:* Live CKB Pudge RPC telemetry, HTTP 402 protocol server, SHA-256 HTLC constant-time verification (`crypto.timingSafeEqual`), bounded in-memory anti-replay ledger (SQLite/persistent storage planned for Phase 1 production node), session-bound budget guardrails, 4-tool stdio MCP server (2MB frame cap), automated test suite, live Fiber JSON-RPC client.
   - *Simulated by Default (Zero-Friction Mode):* Fiber channel settlement runs in deterministic `pudge-sim` mode when `FIBER_RPC_URL` is unset, and LLM completions return metered receipt stubs so judges need zero paid API keys.
 
 ---

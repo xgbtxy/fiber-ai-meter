@@ -19,6 +19,9 @@ import {
 } from './models.mjs';
 
 export const MAX_BODY_BYTES = 1_048_576; // 1 MB HTTP JSON body cap
+export const MAX_PENDING_CHALLENGES = 10_000;
+export const MAX_LEDGER_ENTRIES = 10_000;
+const HEX_64_RE = /^(?:0x)?[0-9a-f]{64}$/i;
 
 export class MeterGateway {
   constructor({
@@ -34,8 +37,20 @@ export class MeterGateway {
     this.maxSessionUsd = Number(maxSessionUsd);
     this.gatewayMarginPct = Number(gatewayMarginPct);
     this.invoiceExpirySec = Number(invoiceExpirySec);
+    if (!Number.isFinite(this.maxCallUsd) || this.maxCallUsd <= 0) {
+      throw new RangeError('maxCallUsd must be a positive finite number');
+    }
+    if (!Number.isFinite(this.maxSessionUsd) || this.maxSessionUsd <= 0) {
+      throw new RangeError('maxSessionUsd must be a positive finite number');
+    }
+    if (!Number.isFinite(this.gatewayMarginPct) || this.gatewayMarginPct < 0) {
+      throw new RangeError('gatewayMarginPct must be a non-negative finite number');
+    }
+    if (!Number.isFinite(this.invoiceExpirySec) || this.invoiceExpirySec <= 0) {
+      throw new RangeError('invoiceExpirySec must be a positive finite number');
+    }
 
-    // Pending challenges: payment_hash -> challenge metadata
+    // Pending challenges: payment_hash -> challenge metadata (bounded + TTL swept)
     this.pendingChallenges = new Map();
     // Settled anti-replay ledger: payment_hash -> receipt
     this.settledReceipts = new Map();
@@ -43,6 +58,19 @@ export class MeterGateway {
     // Session spend tracker: sessionId -> totalUsd
     this.sessionSpend = new Map();
     this.ledger = [];
+  }
+
+  _pruneExpiredChallenges(nowMs = Date.now()) {
+    for (const [hash, ch] of this.pendingChallenges.entries()) {
+      if (nowMs > Date.parse(ch.expiresAt)) {
+        this.pendingChallenges.delete(hash);
+      }
+    }
+    while (this.pendingChallenges.size >= MAX_PENDING_CHALLENGES) {
+      const oldestKey = this.pendingChallenges.keys().next().value;
+      if (!oldestKey) break;
+      this.pendingChallenges.delete(oldestKey);
+    }
   }
 
   getSessionSpend(sessionId = 'default') {
@@ -113,7 +141,14 @@ export class MeterGateway {
       asset: quote.asset
     });
 
-    const paymentHash = (inv.payment_hash || inv.invoice?.data?.payment_hash || '').toLowerCase();
+    const paymentHash = String(inv.payment_hash || inv.invoice?.data?.payment_hash || '').trim().toLowerCase();
+    if (!HEX_64_RE.test(paymentHash)) {
+      throw new Error('Fiber RPC returned invalid or empty payment_hash');
+    }
+    if (this.pendingChallenges.has(paymentHash) || this.settledReceipts.has(paymentHash)) {
+      throw new Error('Duplicate payment_hash returned by Fiber RPC');
+    }
+    this._pruneExpiredChallenges();
     const challenge = {
       payment_hash: paymentHash,
       invoice_address: inv.invoice_address,
@@ -132,12 +167,12 @@ export class MeterGateway {
     const normHash = String(paymentHash || '').trim().toLowerCase();
     const normPreimage = String(paymentPreimage || '').trim().toLowerCase();
 
-    if (!normHash || !normPreimage) {
+    if (!normHash || !normPreimage || !HEX_64_RE.test(normHash) || !HEX_64_RE.test(normPreimage)) {
       return {
         ok: false,
         status: 402,
         code: 'MISSING_PAYMENT_PROOF',
-        message: 'Both payment_hash and payment_preimage are required'
+        message: 'Valid 32-byte hex payment_hash and payment_preimage are required'
       };
     }
 
@@ -182,8 +217,17 @@ export class MeterGateway {
       };
     }
 
-    // 4. Budget re-check at settlement time (prevents concurrent session overrun)
-    const activeSession = sessionId || challenge.sessionId || 'default';
+    // 4. Budget re-check strictly bound to challenge.sessionId (prevents session rotation bypass)
+    const boundSession = challenge.sessionId || 'default';
+    if (sessionId && sessionId !== 'default' && sessionId !== boundSession) {
+      return {
+        ok: false,
+        status: 403,
+        code: 'SESSION_MISMATCH',
+        message: `Settlement session '${sessionId}' does not match invoice session '${boundSession}'`
+      };
+    }
+    const activeSession = boundSession;
     const budget = this.checkBudget({ sessionId: activeSession, callUsd: challenge.quote.totalUsd });
     if (!budget.ok) {
       return { ok: false, status: 403, code: budget.code, message: budget.message, budget };
@@ -214,6 +258,9 @@ export class MeterGateway {
     this.usedPreimages.add(normPreimage);
     this.sessionSpend.set(activeSession, Number((this.getSessionSpend(activeSession) + challenge.quote.totalUsd).toFixed(8)));
     this.ledger.push(receipt);
+    if (this.ledger.length > MAX_LEDGER_ENTRIES) {
+      this.ledger.shift();
+    }
 
     return {
       ok: true,
