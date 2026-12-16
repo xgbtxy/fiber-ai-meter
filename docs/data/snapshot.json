@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-16T02:19:45.531Z",
+  "generatedAt": "2026-12-16T17:14:00.480Z",
   "source": {
     "rpcEndpoint": "https://testnet.ckbapp.dev/",
     "methods": [
@@ -12,20 +12,20 @@
   "network": {
     "name": "Nervos CKB Pudge Testnet",
     "chain": "ckb_testnet",
-    "tipBlockNumber": 23401428,
-    "tipHash": "0x7a12631843ccb2b36d49dbdfbe09532d16ce548509d7dd64bb11b6b6c39422d1",
-    "tipTimestampIso": "2026-12-16T02:19:24.778Z",
-    "medianTimeIso": "2026-12-16T02:17:26.262Z",
-    "epochHex": "0x708056000382a",
+    "tipBlockNumber": 23408190,
+    "tipHash": "0xdef1572a3cf4a06dd4758e825bc6944c9e32507d0c65cc84b3be4c5a3649e1aa",
+    "tipTimestampIso": "2026-12-16T17:13:49.355Z",
+    "medianTimeIso": "2026-12-16T17:10:54.262Z",
+    "epochHex": "0x70803aa00382e",
     "epoch": {
-      "number": 14378,
-      "index": 1376,
+      "number": 14382,
+      "index": 938,
       "length": 1800
     },
-    "difficultyHex": "0x199cbdd3",
+    "difficultyHex": "0x1af9977a",
     "isInitialBlockDownload": false,
     "feeRate": {
-      "meanShannonsPerKb": 21253,
+      "meanShannonsPerKb": 19143,
       "medianShannonsPerKb": 20000,
       "estimatedChannelOpenCloseCkb": 0.00048,
       "estimatedChannelOpenCloseUsd": 0.000003
